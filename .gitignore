@@ -1,0 +1,37 @@
+
+# Environment variables and secrets
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build output
+dist/
+**/dist/
+build/
+
+# Vercel
+.vercel/
+**/.vercel/
+
+# Logs and generated files
+*.log
+npm-debug.log*
+coverage/
+test-results/
+playwright-report/
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Generated Repomix snapshots
+repomix-output*.xml
