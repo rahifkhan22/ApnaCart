@@ -18,13 +18,27 @@ if (process.env.NODE_ENV !== "production") {
     allowedOrigins.push("http://localhost:5173");
 }
 
+function isAllowedOrigin(origin) {
+    return allowedOrigins.some((allowed) => {
+        if (allowed === "*") {
+            return true;
+        }
+
+        if (allowed.startsWith("https://*.")) {
+            return origin.startsWith("https://") && origin.endsWith(allowed.slice("https://*".length));
+        }
+
+        return allowed === origin;
+    });
+}
+
 app.use(cors({
     origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
+        if (!origin || isAllowedOrigin(origin)) {
             return callback(null, true);
         }
 
-        return callback(new Error("Not allowed by CORS"));
+        return callback(null, false);
     },
     credentials: true
 }));
