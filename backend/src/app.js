@@ -16,6 +16,19 @@ app.use(cors({
 app.use(cookieParser());
 app.use(express.json());
 
+const healthResponse = (req, res) => {
+    res.status(200).json({
+        success: true,
+        status: "ok",
+        message: "ApnaCart backend is running",
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime()
+    });
+};
+
+app.get("/", healthResponse);
+app.get("/health", healthResponse);
+
 app.use("/api/users", authRoutes);
 app.use("/api/products", productRoutes);
 app.use("/api/cart", cartRoutes);

@@ -2,17 +2,36 @@ import "dotenv/config";
 import app from "./src/app.js";
 import { connectDB } from "./src/db/db.js";
 
-if (!process.env.JWT_SECRET) {
-    console.error("JWT_SECRET is missing");
-    process.exit(1);
+const isServerless = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
+
+function missingEnvVars() {
+    const missing = [];
+
+    if (!process.env.JWT_SECRET) {
+        missing.push("JWT_SECRET");
+    }
+
+    if (!process.env.MONGO_URI) {
+        missing.push("MONGO_URI");
+    }
+
+    return missing;
 }
 
-if (!process.env.MONGO_URI) {
-    console.error("MONGO_URI is missing");
-    process.exit(1);
+function sendJson(res, statusCode, payload) {
+    res.statusCode = statusCode;
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.end(JSON.stringify(payload));
 }
 
-if (process.env.NODE_ENV !== "production") {
+if (!isServerless) {
+    const missing = missingEnvVars();
+
+    if (missing.length > 0) {
+        console.error(`Missing required env vars: ${missing.join(", ")}`);
+        process.exit(1);
+    }
+
     try {
         await connectDB();
 
@@ -28,6 +47,30 @@ if (process.env.NODE_ENV !== "production") {
 }
 
 export default async function handler(req, res) {
-    await connectDB();
+    const pathname = new URL(req.url || "/", "http://localhost").pathname.replace(/\/+$/, "") || "/";
+
+    if (pathname === "/" || pathname === "/health") {
+        return app(req, res);
+    }
+
+    const missing = missingEnvVars();
+
+    if (missing.length > 0) {
+        return sendJson(res, 500, {
+            success: false,
+            message: `Missing required env vars: ${missing.join(", ")}`
+        });
+    }
+
+    try {
+        await connectDB();
+    } catch (error) {
+        console.error("Failed to connect to MongoDB:", error);
+        return sendJson(res, 500, {
+            success: false,
+            message: "Database connection failed"
+        });
+    }
+
     return app(req, res);
 }
