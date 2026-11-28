@@ -8,7 +8,8 @@ export async function connectDB() {
     }
 
     if (!connectionPromise) {
-        connectionPromise = mongoose.connect(process.env.MONGO_URI);
+        const mongoUri = process.env.MONGODB_URI || process.env.MONGO_URI;
+        connectionPromise = mongoose.connect(mongoUri);
     }
 
     try {

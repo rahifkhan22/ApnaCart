@@ -4,6 +4,10 @@ import { connectDB } from "./src/db/db.js";
 
 const isServerless = Boolean(process.env.VERCEL || process.env.VERCEL_ENV);
 
+function getMongoUri() {
+    return process.env.MONGODB_URI || process.env.MONGO_URI;
+}
+
 function missingEnvVars() {
     const missing = [];
 
@@ -11,8 +15,8 @@ function missingEnvVars() {
         missing.push("JWT_SECRET");
     }
 
-    if (!process.env.MONGO_URI) {
-        missing.push("MONGO_URI");
+    if (!getMongoUri()) {
+        missing.push("MONGODB_URI or MONGO_URI");
     }
 
     return missing;
