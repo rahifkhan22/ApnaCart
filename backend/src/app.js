@@ -9,16 +9,23 @@ import adminRoutes from "./routes/admin.routes.js";
 
 const app = express();
 
-const allowedOrigins = (process.env.CLIENT_URL || "")
-    .split(",")
+const allowedOrigins = [
+    process.env.CLIENT_URL,
+    process.env.FRONTEND_URL,
+    "http://localhost:5173",
+    "http://localhost:3000",
+]
+    .flatMap((value) => (value || "").split(","))
     .map((origin) => origin.trim())
     .filter(Boolean);
 
-if (process.env.NODE_ENV !== "production") {
-    allowedOrigins.push("http://localhost:5173");
-}
+const vercelPreviewPattern = /^https:\/\/[a-z0-9-]+\.vercel\.app$/i;
 
 function isAllowedOrigin(origin) {
+    if (vercelPreviewPattern.test(origin)) {
+        return true;
+    }
+
     return allowedOrigins.some((allowed) => {
         if (allowed === "*") {
             return true;
